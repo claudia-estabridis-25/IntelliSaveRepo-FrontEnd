@@ -1,0 +1,46 @@
+@if (cargando()) {
+  <p class="estado">{{ 'Cargando estadísticas...' | t }}</p>
+} @else if (error()) {
+  <p class="aviso error">{{ error() | t }}</p>
+} @else {
+  <div class="resumen-cifras">
+    <div>
+      <p class="cifra-grande">{{ estructura().length }}</p>
+      <p class="etiqueta-cifra">{{ 'empresas registradas' | t }}</p>
+    </div>
+    <div>
+      <p class="cifra-grande">{{ totalSedes() }}</p>
+      <p class="etiqueta-cifra">{{ 'sedes en total' | t }}</p>
+    </div>
+    <div>
+      <p class="cifra-grande">{{ totalAreas() }}</p>
+      <p class="etiqueta-cifra">{{ 'áreas en total' | t }}</p>
+    </div>
+  </div>
+
+  <section class="bloque">
+    <h3>{{ 'Cantidad de empresas por sector' | t }}</h3>
+    @if (sectores().length === 0) {
+      <p class="estado">{{ 'No hay empresas registradas.' | t }}</p>
+    } @else {
+      <div class="grafico" [style.height.px]="altoSectores()" role="img" [attr.aria-label]="'Gráfico de empresas por sector' | t">
+        <canvas baseChart type="bar" [data]="graficoSectores()" [options]="opcionesSectores"></canvas>
+      </div>
+      @if (sectorMayor(); as mayor) {
+        <p class="nota">{{ 'En ámbar, el sector con más empresas: {0} ({1}).' | t: [(mayor.sectorCompany | t), mayor.totalCompanies] }}</p>
+      }
+    }
+  </section>
+
+  <section class="bloque">
+    <h3>{{ 'Cantidad de sedes y áreas por empresa' | t }}</h3>
+    @if (estructura().length === 0) {
+      <p class="estado">{{ 'No hay empresas registradas.' | t }}</p>
+    } @else {
+      <div class="grafico alto-fijo" role="img" [attr.aria-label]="'Gráfico de sedes y áreas por empresa' | t">
+        <canvas baseChart type="bar" [data]="graficoEstructura()" [options]="opcionesEstructura"></canvas>
+      </div>
+      <p class="nota">{{ 'Consulta nativa con JOIN entre empresas, sedes y áreas.' | t }}</p>
+    }
+  </section>
+}

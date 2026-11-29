@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Department } from '../models/department';
@@ -30,5 +30,10 @@ export class DepartmentService {
 
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  buscarPorNombre(nombre: string): Observable<Department[]> {
+    const params = new HttpParams().set('name', nombre);
+    return this.http.get<Department[]>(`${this.url}/search-by-name`, { params });
   }
 }

@@ -1,9 +1,12 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { DepartmentService } from '../../services/department.service';
 import { BranchService } from '../../services/branch.service';
 import { CompanyService } from '../../services/company.service';
@@ -15,7 +18,7 @@ import { Paginacion } from '../../utils/paginacion';
 
 @Component({
   selector: 'app-area-listar',
-  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, RouterLink, TraducirPipe],
+  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, RouterLink, TraducirPipe],
   templateUrl: './area-listar.html',
   styleUrl: './area-listar.css'
 })
@@ -33,7 +36,14 @@ export class AreaListar implements OnInit {
       : ['nombre', 'jefe', 'sede', 'descripcion', 'acciones']
   );
 
-  paginacion = new Paginacion(() => this.areas());
+  nombre = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  resultadoNombre = signal<Department[] | null>(null);
+  buscando = signal(false);
+  errorBusqueda = signal('');
+
+  visibles = computed(() => this.resultadoNombre() ?? this.areas());
+
+  paginacion = new Paginacion(() => this.visibles());
 
   constructor(
     private departmentService: DepartmentService,
@@ -97,5 +107,35 @@ export class AreaListar implements OnInit {
         }
       }
     });
+  }
+
+  buscarNombre(): void {
+    const texto = this.nombre.value.trim();
+    if (!texto) {
+      this.nombre.markAsTouched();
+      return;
+    }
+    this.buscando.set(true);
+    this.errorBusqueda.set('');
+    this.departmentService.buscarPorNombre(texto).subscribe({
+      next: datos => {
+        this.resultadoNombre.set(datos);
+        this.buscando.set(false);
+        if (datos.length === 0) {
+          this.errorBusqueda.set(this.idiomaService.t('No hay áreas que contengan "{0}".', [texto]));
+        }
+      },
+      error: () => {
+        this.resultadoNombre.set(null);
+        this.buscando.set(false);
+        this.errorBusqueda.set(this.idiomaService.t('No se pudo buscar el área.'));
+      }
+    });
+  }
+
+  limpiarBusqueda(): void {
+    this.nombre.reset();
+    this.resultadoNombre.set(null);
+    this.errorBusqueda.set('');
   }
 }

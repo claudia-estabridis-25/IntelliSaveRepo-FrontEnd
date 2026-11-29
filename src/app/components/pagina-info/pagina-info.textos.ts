@@ -120,11 +120,10 @@ export const TEXTOS_INFO: Record<Idioma, TextosInfo> = {
         },
         equipo: {
           titulo: 'Nuestro equipo',
-          texto: 'IntelliSave fue diseñado y desarrollado por un equipo de cuatro personas:',
+          texto: 'IntelliSave fue diseñado y desarrollado por un equipo de tres personas:',
           miembros: [
             { nombre: 'Claudia Estabridis', rol: 'Líder del proyecto y Desarrollo' },
             { nombre: 'Sebastián Ramírez', rol: 'Desarrollo' },
-            { nombre: 'Franciss Ariza', rol: 'Desarrollo' },
             { nombre: 'Sebastian Finetti', rol: 'Desarrollo' }
           ],
           nota: 'IntelliSave es un proyecto académico del curso Arquitectura de Aplicaciones Web de la Universidad Peruana de Ciencias Aplicadas (UPC), ciclo 2026-2. Lumen Save es una empresa ficticia creada para este proyecto.'
@@ -408,11 +407,10 @@ export const TEXTOS_INFO: Record<Idioma, TextosInfo> = {
         },
         equipo: {
           titulo: 'Our team',
-          texto: 'IntelliSave was designed and built by a team of four:',
+          texto: 'IntelliSave was designed and built by a team of three:',
           miembros: [
             { nombre: 'Claudia Estabridis', rol: 'Project lead and Development' },
             { nombre: 'Sebastián Ramírez', rol: 'Development' },
-            { nombre: 'Franciss Ariza', rol: 'Development' },
             { nombre: 'Sebastian Finetti', rol: 'Development' }
           ],
           nota: 'IntelliSave is an academic project for the Web Application Architecture course at Universidad Peruana de Ciencias Aplicadas (UPC), term 2026-2. Lumen Save is a fictional company created for this project.'

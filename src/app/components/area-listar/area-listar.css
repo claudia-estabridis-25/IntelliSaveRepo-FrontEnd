@@ -97,3 +97,23 @@
   --mat-button-text-label-text-color: #0e2a2b;
   --mat-button-text-container-shape: 6px;
 }
+
+.buscador {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.buscador mat-form-field {
+  width: 280px;
+}
+
+.buscador button {
+  height: 56px;
+}
+
+.limpiar {
+  color: #17705b;
+}

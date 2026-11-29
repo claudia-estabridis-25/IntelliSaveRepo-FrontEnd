@@ -1,4 +1,22 @@
 <section class="listado">
+  <mat-tab-group class="pestanas" animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+    <mat-tab [label]="'Empresas' | t">
+      <div class="panel">
+        <ng-container *ngTemplateOutlet="lista" />
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'Estadísticas' | t">
+      <ng-template matTabContent>
+        <div class="panel">
+          <app-empresa-estadisticas />
+        </div>
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group>
+</section>
+
+<ng-template #lista>
   <div class="encabezado">
     <p class="resumen">
       {{ (empresas().length === 1 ? '{0} empresa registrada' : '{0} empresas registradas') | t: [empresas().length] }}
@@ -11,6 +29,31 @@
     }
   </div>
 
+  <form class="buscador" (ngSubmit)="buscarRuc()" novalidate>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'Buscar por RUC' | t }}</mat-label>
+      <input matInput class="cifra" [formControl]="ruc" inputmode="numeric" maxlength="11" placeholder="20123456789">
+      @if (ruc.touched && ruc.hasError('pattern')) {
+        <mat-error>{{ 'El RUC debe tener 11 dígitos.' | t }}</mat-error>
+      } @else if (ruc.touched && ruc.hasError('required')) {
+        <mat-error>{{ 'Escribe el RUC que quieres buscar.' | t }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button class="registrar" type="submit" [disabled]="buscando()">
+      <span class="material-symbols-outlined">search</span>
+      {{ (buscando() ? 'Buscando...' : 'Buscar') | t }}
+    </button>
+    @if (resultadoRuc() || errorBusqueda()) {
+      <button mat-button type="button" class="limpiar" (click)="limpiarBusqueda()">{{ 'Ver todas' | t }}</button>
+    }
+  </form>
+
+  @if (resultadoRuc()) {
+    <p class="aviso ok">{{ 'Resultado de la búsqueda por RUC {0}.' | t: [ruc.value] }}</p>
+  }
+  @if (errorBusqueda()) {
+    <p class="aviso error">{{ errorBusqueda() }}</p>
+  }
   @if (mensaje()) {
     <p class="aviso ok">{{ mensaje() }}</p>
   }
@@ -22,7 +65,7 @@
     <p class="estado">{{ 'Cargando empresas...' | t }}</p>
   } @else if (empresas().length === 0 && !error()) {
     <p class="estado">{{ 'No hay empresas registradas.' | t }}</p>
-  } @else if (empresas().length > 0) {
+  } @else if (visibles().length > 0) {
     <table mat-table [dataSource]="paginacion.filas()" class="tabla">
       <ng-container matColumnDef="ruc">
         <th mat-header-cell *matHeaderCellDef>RUC</th>
@@ -63,4 +106,4 @@
     </table>
     <mat-paginator class="paginador" [length]="paginacion.total()" [pageIndex]="paginacion.paginaActual()" [pageSize]="paginacion.tamano()" [pageSizeOptions]="paginacion.opciones" (page)="paginacion.cambiar($event)" showFirstLastButtons />
   }
-</section>
+</ng-template>

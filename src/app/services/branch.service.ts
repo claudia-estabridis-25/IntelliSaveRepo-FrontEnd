@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Branch, BranchInsert } from '../models/branch';
-import { ConsumoSede } from '../models/estadisticas';
+import { ConsumoSede, EstadoEquiposArea, EstructuraSede, PotenciaSede } from '../models/estadisticas';
 
 @Injectable({
   providedIn: 'root'
@@ -36,5 +36,17 @@ export class BranchService {
   // HU156: consumo y costo por sede de una empresa.
   consumoPorSede(idCompany: number): Observable<ConsumoSede[]> {
     return this.http.get<ConsumoSede[]>(`${this.url}/company/consumption/${idCompany}`);
+  }
+
+  estructura(): Observable<EstructuraSede[]> {
+    return this.http.get<EstructuraSede[]>(`${this.url}/structure`);
+  }
+
+  estadoEquiposPorArea(): Observable<EstadoEquiposArea[]> {
+    return this.http.get<EstadoEquiposArea[]>(`${this.url}/equipment-status`);
+  }
+
+  potenciaInstalada(): Observable<PotenciaSede[]> {
+    return this.http.get<PotenciaSede[]>(`${this.url}/installed-power`);
   }
 }

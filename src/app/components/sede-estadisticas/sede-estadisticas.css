@@ -1,0 +1,96 @@
+:host {
+  display: block;
+}
+
+.estado {
+  margin: 0;
+  padding: 16px 0;
+  font-size: 14px;
+  color: #4f6b63;
+}
+
+.aviso {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-left: 4px solid;
+}
+
+.aviso.error {
+  color: #a1231b;
+  border-color: #a1231b;
+}
+
+.bloque {
+  margin-bottom: 28px;
+}
+
+.bloque h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0e2a2b;
+}
+
+.grafico {
+  position: relative;
+}
+
+.grafico.alto-fijo {
+  height: 280px;
+}
+
+.nota {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #4f6b63;
+}
+
+.titulo-con-filtro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.titulo-con-filtro h3 {
+  margin: 0;
+}
+
+.filtro {
+  width: 240px;
+}
+
+.consumo {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.tabla-consumo {
+  width: 100%;
+  background: transparent;
+}
+
+.tabla-consumo .mat-mdc-footer-cell {
+  font-weight: 600;
+  color: #0e2a2b;
+}
+
+.derecha {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.cifra {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+@media (max-width: 900px) {
+  .consumo {
+    grid-template-columns: 1fr;
+  }
+}

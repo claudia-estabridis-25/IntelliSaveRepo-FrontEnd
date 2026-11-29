@@ -9,6 +9,29 @@
     </a>
   </div>
 
+  <form class="buscador" (ngSubmit)="buscarNombre()" novalidate>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'Buscar área por nombre' | t }}</mat-label>
+      <input matInput [formControl]="nombre" maxlength="30">
+      @if (nombre.touched && nombre.hasError('required')) {
+        <mat-error>{{ 'Escribe el nombre del área que quieres buscar.' | t }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button class="registrar" type="submit" [disabled]="buscando()">
+      <span class="material-symbols-outlined">search</span>
+      {{ (buscando() ? 'Buscando...' : 'Buscar') | t }}
+    </button>
+    @if (resultadoNombre() || errorBusqueda()) {
+      <button mat-button type="button" class="limpiar" (click)="limpiarBusqueda()">{{ 'Ver todas' | t }}</button>
+    }
+  </form>
+
+  @if (resultadoNombre() && resultadoNombre()!.length > 0) {
+    <p class="aviso ok">{{ (resultadoNombre()!.length === 1 ? '{0} área encontrada.' : '{0} áreas encontradas.') | t: [resultadoNombre()!.length] }}</p>
+  }
+  @if (errorBusqueda()) {
+    <p class="aviso error">{{ errorBusqueda() }}</p>
+  }
   @if (mensaje()) {
     <p class="aviso ok">{{ mensaje() }}</p>
   }
@@ -20,7 +43,7 @@
     <p class="estado">{{ 'Cargando áreas...' | t }}</p>
   } @else if (areas().length === 0 && !error()) {
     <p class="estado">{{ 'No hay áreas registradas.' | t }}</p>
-  } @else if (areas().length > 0) {
+  } @else if (visibles().length > 0) {
     <table mat-table [dataSource]="paginacion.filas()" class="tabla">
       <ng-container matColumnDef="nombre">
         <th mat-header-cell *matHeaderCellDef>{{ 'Área' | t }}</th>
