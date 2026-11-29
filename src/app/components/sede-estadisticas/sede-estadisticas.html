@@ -1,0 +1,108 @@
+@if (cargando()) {
+  <p class="estado">{{ 'Cargando estadísticas...' | t }}</p>
+} @else if (error()) {
+  <p class="aviso error">{{ error() | t }}</p>
+} @else {
+  <section class="bloque">
+    <h3>{{ 'Cantidad de áreas y equipos por sede' | t }}</h3>
+    @if (estructura().length === 0) {
+      <p class="estado">{{ 'No hay sedes registradas.' | t }}</p>
+    } @else {
+      <div class="grafico alto-fijo" role="img" [attr.aria-label]="'Gráfico de áreas y equipos por sede' | t">
+        <canvas baseChart type="bar" [data]="graficoEstructura()" [options]="opcionesEstructura"></canvas>
+      </div>
+      <p class="nota">{{ 'Consulta nativa con JOIN entre sedes, áreas y equipos.' | t }}</p>
+    }
+  </section>
+
+  <section class="bloque">
+    <div class="titulo-con-filtro">
+      <h3>{{ 'Equipos activos e inactivos por área de cada sede' | t }}</h3>
+      @if (sedesConAreas().length > 1) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+          <mat-label>{{ 'Sede' | t }}</mat-label>
+          <mat-select [value]="sedeFiltro()" (selectionChange)="sedeFiltro.set($event.value)">
+            <mat-option [value]="0">{{ 'Todas las sedes' | t }}</mat-option>
+            @for (sede of sedesConAreas(); track sede.idBranch) {
+              <mat-option [value]="sede.idBranch">{{ sede.nameBranch }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    @if (estadosFiltrados().length === 0) {
+      <p class="estado">{{ 'No hay áreas registradas.' | t }}</p>
+    } @else {
+      <div class="grafico" [style.height.px]="altoEstados()" role="img" [attr.aria-label]="'Gráfico de equipos activos e inactivos por área' | t">
+        <canvas baseChart type="bar" [data]="graficoEstados()" [options]="opcionesEstados"></canvas>
+      </div>
+    }
+  </section>
+
+  <section class="bloque">
+    <div class="titulo-con-filtro">
+      <h3>{{ 'Consumo total y costo total de cada sede de una empresa' | t }}</h3>
+      @if (empresas().length > 1) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+          <mat-label>{{ 'Empresa' | t }}</mat-label>
+          <mat-select [value]="idEmpresa()" (selectionChange)="elegirEmpresa($event.value)">
+            @for (empresa of empresas(); track empresa.idCompany) {
+              <mat-option [value]="empresa.idCompany">{{ empresa.comercialNamecompany }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    @if (cargandoConsumo()) {
+      <p class="estado">{{ 'Cargando consumo...' | t }}</p>
+    } @else if (errorConsumo()) {
+      <p class="aviso error">{{ errorConsumo() | t }}</p>
+    } @else if (consumos().length === 0) {
+      <p class="estado">{{ 'Esta empresa no tiene consumos registrados.' | t }}</p>
+    } @else {
+      <div class="consumo">
+        <div class="grafico alto-fijo" role="img" [attr.aria-label]="'Gráfico de consumo por sede' | t">
+          <canvas baseChart type="bar" [data]="graficoConsumo()" [options]="opcionesConsumo"></canvas>
+        </div>
+        <table mat-table [dataSource]="consumos()" class="tabla-consumo">
+          <ng-container matColumnDef="sede">
+            <th mat-header-cell *matHeaderCellDef>{{ 'Sede' | t }}</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.nameBranch }}</td>
+            <td mat-footer-cell *matFooterCellDef>{{ 'Total' | t }}</td>
+          </ng-container>
+          <ng-container matColumnDef="registros">
+            <th mat-header-cell *matHeaderCellDef class="derecha">{{ 'Registros' | t }}</th>
+            <td mat-cell *matCellDef="let fila" class="derecha cifra">{{ fila.totalRecords }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <ng-container matColumnDef="kwh">
+            <th mat-header-cell *matHeaderCellDef class="derecha">kWh</th>
+            <td mat-cell *matCellDef="let fila" class="derecha cifra">{{ fila.totalKwh | number: '1.1-2' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="derecha cifra">{{ totalConsumo() | number: '1.1-2' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="costo">
+            <th mat-header-cell *matHeaderCellDef class="derecha">{{ 'Costo' | t }}</th>
+            <td mat-cell *matCellDef="let fila" class="derecha cifra">S/ {{ fila.totalCost | number: '1.2-2' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="derecha cifra">S/ {{ totalCosto() | number: '1.2-2' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasConsumo"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasConsumo"></tr>
+          <tr mat-footer-row *matFooterRowDef="columnasConsumo"></tr>
+        </table>
+      </div>
+      <p class="nota">{{ 'En ámbar, la sede con más consumo.' | t }}</p>
+    }
+  </section>
+
+  <section class="bloque">
+    <h3>{{ 'Potencia instalada total por sede' | t }}</h3>
+    @if (potencias().length === 0) {
+      <p class="estado">{{ 'No hay sedes registradas.' | t }}</p>
+    } @else {
+      <div class="grafico" [style.height.px]="altoPotencia()" role="img" [attr.aria-label]="'Gráfico de potencia instalada por sede' | t">
+        <canvas baseChart type="bar" [data]="graficoPotencia()" [options]="opcionesPotencia"></canvas>
+      </div>
+      <p class="nota">{{ 'Suma de la potencia de todos los equipos de la sede, en kW. En ámbar, la sede con más potencia.' | t }}</p>
+    }
+  </section>
+}

@@ -1,19 +1,25 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { CompanyService } from '../../services/company.service';
 import { LoginService } from '../../services/login.service';
 import { Company } from '../../models/company';
 import { IdiomaService } from '../../services/idioma.service';
 import { TraducirPipe } from '../../pipes/traducir.pipe';
 import { Paginacion } from '../../utils/paginacion';
+import { EmpresaEstadisticas } from '../empresa-estadisticas/empresa-estadisticas';
 
 @Component({
   selector: 'app-empresa-listar',
-  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, RouterLink, TraducirPipe],
+  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, MatTabsModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, NgTemplateOutlet, RouterLink, TraducirPipe, EmpresaEstadisticas],
   templateUrl: './empresa-listar.html',
   styleUrl: './empresa-listar.css'
 })
@@ -25,7 +31,14 @@ export class EmpresaListar implements OnInit {
   esAdmin = false;
   columnas: string[] = ['ruc', 'nombre', 'direccion', 'correo'];
 
-  paginacion = new Paginacion(() => this.empresas());
+  ruc = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[0-9]{11}$/)] });
+  resultadoRuc = signal<Company[] | null>(null);
+  buscando = signal(false);
+  errorBusqueda = signal('');
+
+  visibles = computed(() => this.resultadoRuc() ?? this.empresas());
+
+  paginacion = new Paginacion(() => this.visibles());
 
   constructor(
     private companyService: CompanyService,
@@ -65,6 +78,7 @@ export class EmpresaListar implements OnInit {
     this.companyService.eliminar(empresa.idCompany).subscribe({
       next: () => {
         this.empresas.update(lista => lista.filter(e => e.idCompany !== empresa.idCompany));
+        this.resultadoRuc.update(lista => lista ? lista.filter(e => e.idCompany !== empresa.idCompany) : null);
         this.mensaje.set(this.idiomaService.t('Se eliminó la empresa {0}.', [empresa.comercialNamecompany]));
       },
       error: (err: HttpErrorResponse) => {
@@ -77,5 +91,35 @@ export class EmpresaListar implements OnInit {
         );
       }
     });
+  }
+
+  buscarRuc(): void {
+    if (this.ruc.invalid) {
+      this.ruc.markAsTouched();
+      return;
+    }
+    this.buscando.set(true);
+    this.errorBusqueda.set('');
+    this.companyService.buscarPorRuc(this.ruc.value).subscribe({
+      next: datos => {
+        this.resultadoRuc.set(datos);
+        this.buscando.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.resultadoRuc.set(null);
+        this.buscando.set(false);
+        this.errorBusqueda.set(
+          err.status === 404
+            ? this.idiomaService.t('No existe una empresa con el RUC {0}.', [this.ruc.value])
+            : this.idiomaService.t('No se pudo buscar la empresa.')
+        );
+      }
+    });
+  }
+
+  limpiarBusqueda(): void {
+    this.ruc.reset();
+    this.resultadoRuc.set(null);
+    this.errorBusqueda.set('');
   }
 }

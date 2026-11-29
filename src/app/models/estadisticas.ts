@@ -86,3 +86,33 @@ export interface ConsumoCategoria {
   totalKwh: number;
   totalCost: number;
 }
+
+export interface EstructuraEmpresa {
+  idCompany: number;
+  formalNameCompany: string;
+  totalBranches: number;
+  totalDepartments: number;
+}
+
+export interface EstructuraSede {
+  idBranch: number;
+  nameBranch: string;
+  totalDepartments: number;
+  totalEquipments: number;
+}
+
+export interface EstadoEquiposArea {
+  idBranch: number;
+  nameBranch: string;
+  idDepartment: number;
+  nameDepartment: string;
+  activeEquipments: number;
+  inactiveEquipments: number;
+}
+
+export interface PotenciaSede {
+  idBranch: number;
+  nameBranch: string;
+  totalEquipments: number;
+  totalWatts: number;
+}

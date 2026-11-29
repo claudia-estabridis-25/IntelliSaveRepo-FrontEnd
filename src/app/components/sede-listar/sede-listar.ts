@@ -1,19 +1,22 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTabsModule } from '@angular/material/tabs';
 import { BranchService } from '../../services/branch.service';
 import { CompanyService } from '../../services/company.service';
 import { IdiomaService } from '../../services/idioma.service';
 import { TraducirPipe } from '../../pipes/traducir.pipe';
 import { Paginacion } from '../../utils/paginacion';
 import { Branch } from '../../models/branch';
+import { SedeEstadisticas } from '../sede-estadisticas/sede-estadisticas';
 
 @Component({
   selector: 'app-sede-listar',
-  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, RouterLink, TraducirPipe],
+  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, MatTabsModule, NgTemplateOutlet, RouterLink, TraducirPipe, SedeEstadisticas],
   templateUrl: './sede-listar.html',
   styleUrl: './sede-listar.css'
 })
